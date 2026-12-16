@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
-import Link from "next/link";
+import { RefreshCwIcon, SearchIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { apiFetch } from "@/lib/api";
 import { loadAuthSession } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { AdminNav } from "../admin-nav";
 import { ResearchActivity } from "./research-activity";
 
 const LOCAL_AUTH = process.env.NEXT_PUBLIC_LOCAL_AUTH === "true";
@@ -434,18 +434,11 @@ export default function UsageAdminPage() {
     <main dir="ltr" className="bg-background text-foreground min-h-svh">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <header className="flex flex-col gap-4">
-          <nav className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <Link href="/" className="hover:text-foreground inline-flex items-center gap-1">
-              <ArrowLeftIcon className="size-4" />
-              Farmer workspace
-            </Link>
-            <Link href="/admin" className="hover:text-foreground">
-              Knowledge releases
-            </Link>
-          </nav>
+          <AdminNav active="usage" />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-1">
               <h1 className="text-2xl font-semibold tracking-tight text-balance">Pilot usage</h1>
+              <p className="text-muted-foreground text-sm">Review accounts, conversations, and reported feedback from the live app.</p>
               <p className="text-muted-foreground text-sm">
                 {report ? `Updated ${formatDateTime(report.generated_at)}` : "Loading the latest figures"}
                 {" · "}
@@ -463,6 +456,12 @@ export default function UsageAdminPage() {
               </Button>
             </div>
           </div>
+          {report && (
+            <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <a className="hover:text-foreground underline underline-offset-4" href="#accounts">Accounts</a>
+              <a className="hover:text-foreground underline underline-offset-4" href="#activity">Conversations and downloads</a>
+            </div>
+          )}
         </header>
 
         {error && (
@@ -520,9 +519,11 @@ export default function UsageAdminPage() {
               </Panel>
             </div>
 
-            <Panel title="Accounts" description="Contact details are removed after 30 days without use; the participant code stays.">
-              <AccountsTable accounts={report.accounts} now={now} />
-            </Panel>
+            <div id="accounts" className="scroll-mt-4">
+              <Panel title="Accounts" description="Contact details are removed after 30 days without use; the participant code stays.">
+                <AccountsTable accounts={report.accounts} now={now} />
+              </Panel>
+            </div>
 
             <ResearchActivity includeStaff={includeStaff} authToken={authToken} />
           </>
