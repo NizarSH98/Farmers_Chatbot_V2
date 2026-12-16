@@ -135,7 +135,7 @@ export default function KnowledgeAdminPage() {
 
   return (
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: 24, direction: "ltr" }}>
-      <p><Link href="/">← Farmer workspace</Link></p>
+      <p><Link href="/">← Farmer workspace</Link> · <Link href="/admin/usage">Pilot usage</Link></p>
       <h1>Knowledge releases and editor review</h1>
       <p>This page is restricted by the API to administrators/editors. Proposals never edit an active release.</p>
       {message && <p role="status">{message}</p>}

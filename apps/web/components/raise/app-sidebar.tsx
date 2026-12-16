@@ -12,6 +12,7 @@ import {
   SearchIcon,
   Settings2Icon,
   ShieldIcon,
+  ChartColumnIcon,
   SquarePenIcon,
   Trash2Icon
 } from "lucide-react";
@@ -328,6 +329,12 @@ export function AppSidebar({
               <Settings2Icon />
               {text("settings")}
             </DropdownMenuItem>
+            {isAdmin && (
+              <DropdownMenuItem render={<Link href="/admin/usage" />}>
+                <ChartColumnIcon />
+                {text("usageAdmin")}
+              </DropdownMenuItem>
+            )}
             {isAdmin && (
               <DropdownMenuItem render={<Link href="/admin" />}>
                 <ShieldIcon />

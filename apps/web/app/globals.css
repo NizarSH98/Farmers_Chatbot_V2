@@ -34,6 +34,7 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-chart-bar: var(--chart-bar);
   --color-leaf: var(--leaf);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
@@ -95,6 +96,7 @@
   --ring: #2e8a69;
   --brand: #123b2e;
   --brand-foreground: #e7f2d8;
+  --chart-bar: #1f7a4d;
   --leaf: #598a24;
   --warning: #fdf5e2;
   --warning-foreground: #6e4b0c;
@@ -130,6 +132,7 @@
   --ring: #4fae8a;
   --brand: #1a5340;
   --brand-foreground: #e7f2d8;
+  --chart-bar: #3fa86b;
   --leaf: #8bc34a;
   --warning: #2f2611;
   --warning-foreground: #f1d08b;
