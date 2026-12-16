@@ -54,6 +54,19 @@ After de-identification only the tracker can make the link.
 
 ## Exporting the research dataset
 
+Sign in to RAISE with an administrator account and open **Admin → Pilot usage**.
+In **Conversations and feedback**, apply a time window and an optional
+participant code. **From** includes the start time and **Before** excludes
+the end time. The browser displays local time and sends timezone-aware
+timestamps to the API. Open a question to see its reply and the analysis
+recorded at the time, or open its conversation to see the timeline.
+
+**Download CSV files** saves a ZIP of the matching records with a manifest
+that records the filters and UTC export time. The files use participant
+codes. Spreadsheet formula-like text is prefixed with an apostrophe.
+
+Operators can also run a full export from the server:
+
 | Where | Command | Output |
 | --- | --- | --- |
 | Local stack | `.\scripts\raise.ps1 research-export` | `pilot_exports\research-<stamp>\` |

@@ -28,7 +28,7 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.responses import RedirectResponse, Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.middleware.sessions import SessionMiddleware
 
 from .artifacts import ArtifactService
@@ -65,12 +65,14 @@ from .provider import ProviderClient
 from .qdrant_projection import ProjectionConfig, QdrantProjectionRepository
 from .qdrant_retrieval import QdrantGraphRetrieval
 from .release_knowledge import ReleaseKnowledgeGateway
+from .research_export import ResearchScope, build_research_activity, research_download
 from .retention import purge_expired_content
 from .retrieval import PostgresGraphRetrieval, ProjectOnlyFallbackRetrieval
 from .storage_backends import PrivateFileStorage, configured_file_storage
 from .tools import ToolRegistry
 from .trusted_sources import TrustedSourceClient
 from .turn_coordinator import TurnCoordinator
+from .usage_report import build_usage_report
 from .whatsapp_router import router as whatsapp_router
 
 
@@ -1476,6 +1478,75 @@ async def _activate_qdrant_aliases(
     finally:
         await projector.close()
     return dict(projection)
+
+
+@app.get("/v1/admin/usage")
+async def admin_usage(
+    request: Request,
+    response: Response,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    include_staff: bool = Query(default=False),
+) -> dict[str, Any]:
+    """Pilot usage snapshot for administrators: accounts, activity, topics."""
+
+    _require_admin(user)
+    response.headers["Cache-Control"] = "private, no-store"
+    services = _services(request)
+    return await asyncio.to_thread(
+        build_usage_report, services.store, include_staff=include_staff
+    )
+
+
+def _research_scope(
+    start: Annotated[AwareDatetime | None, Query()] = None,
+    end: Annotated[AwareDatetime | None, Query()] = None,
+    include_staff: Annotated[bool, Query()] = False,
+    participant_code: Annotated[str | None, Query(max_length=64)] = None,
+    conversation_id: Annotated[str | None, Query(max_length=64)] = None,
+) -> ResearchScope:
+    if start is not None and end is not None and end <= start:
+        raise HTTPException(status_code=422, detail="End must be later than start.")
+    return ResearchScope(
+        start=start,
+        end=end,
+        include_staff=include_staff,
+        participant_code=participant_code,
+        conversation_id=conversation_id,
+    )
+
+
+@app.get("/v1/admin/usage/activity")
+async def admin_usage_activity(
+    request: Request,
+    response: Response,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    scope: Annotated[ResearchScope, Depends(_research_scope)],
+    interaction_offset: Annotated[int, Query(ge=0)] = 0,
+    feedback_offset: Annotated[int, Query(ge=0)] = 0,
+) -> dict[str, Any]:
+    _require_admin(user)
+    response.headers["Cache-Control"] = "private, no-store"
+    return await asyncio.to_thread(
+        build_research_activity, _services(request).store, scope, interaction_offset, feedback_offset
+    )
+
+
+@app.get("/v1/admin/usage/export")
+async def admin_usage_export(
+    request: Request,
+    user: Annotated[CurrentUser, Depends(current_user)],
+    scope: Annotated[ResearchScope, Depends(_research_scope)],
+) -> Response:
+    _require_admin(user)
+    content = await asyncio.to_thread(research_download, _services(request).store, scope)
+    return Response(
+        content,
+        media_type="application/zip",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Content-Disposition": 'attachment; filename="raise-usage.zip"',
+        },
+    )
 
 
 @app.get("/v1/admin/knowledge/releases")
