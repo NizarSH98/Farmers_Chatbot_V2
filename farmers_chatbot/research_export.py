@@ -210,10 +210,11 @@ def _feedback(
 
 
 def build_research_dataset(
-    store: PilotStore, scope: ResearchScope = ResearchScope()
+    store: PilotStore, scope: ResearchScope | None = None
 ) -> dict[str, list[dict[str, Any]]]:
     """Return the dataset as named tables of plain JSON-serialisable rows."""
 
+    scope = scope or ResearchScope()
     with store._connect() as connection:
         connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         participants = _participants(connection, scope)
